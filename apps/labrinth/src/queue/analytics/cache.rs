@@ -13,7 +13,7 @@ use crate::{
     util::error::Context,
 };
 
-pub const MINECRAFT_SERVER_ANALYTICS: &str = "minecraft_server_analytics:v1";
+pub const MINECRAFT_SERVER_ANALYTICS: &str = "minecraft_server_analytics:v3";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MinecraftServerAnalytics {
@@ -116,13 +116,9 @@ pub async fn cache_analytics(
         };
 
         debug!("Caching analytics for {project_id}: {analytics:?}");
+        let key = redis.key().entity(MINECRAFT_SERVER_ANALYTICS, project_id);
         redis
-            .set_serialized(
-                MINECRAFT_SERVER_ANALYTICS,
-                project_id.to_string(),
-                analytics,
-                None,
-            )
+            .set_serialized(&key, analytics, None)
             .await
             .wrap_err_with(|| {
                 eyre!("failed to set analytics for project '{project_id}'")

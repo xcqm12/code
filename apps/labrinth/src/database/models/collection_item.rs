@@ -8,7 +8,7 @@ use dashmap::DashMap;
 use futures::TryStreamExt;
 use serde::{Deserialize, Serialize};
 
-const COLLECTIONS_NAMESPACE: &str = "collections:v1";
+const COLLECTIONS_NAMESPACE: &str = "collections:v3";
 
 #[derive(Clone)]
 pub struct CollectionBuilder {
@@ -217,8 +217,9 @@ impl DBCollection {
         redis: &RedisPool,
     ) -> Result<(), DatabaseError> {
         let mut redis = redis.connect().await?;
+        let key = redis.key().entity(COLLECTIONS_NAMESPACE, id.0);
 
-        redis.delete(COLLECTIONS_NAMESPACE, id.0).await?;
+        redis.delete(&key).await?;
         Ok(())
     }
 }
